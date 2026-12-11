@@ -932,6 +932,7 @@ jobs:
             app/tests/bots-rail-page-browser.test.tsx
             app/tests/browse-apps-pages.test.tsx
             app/tests/browse-steps-layout.test.tsx
+            app/tests/browser-log-step-layout.test.tsx
             app/tests/bug-reports-layout.test.tsx
             app/tests/canvas-colour-read.test.tsx
             app/tests/card-after-steps-layout.test.tsx
