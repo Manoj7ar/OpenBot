@@ -24,7 +24,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 
 /** What makes a file read CI: a path under .github/, or a CI script. */
 const READS_CI =
@@ -141,6 +141,8 @@ export type Check = {
 const TOOLS = join(import.meta.dir, "..", "node_modules", ".bin");
 const BIOME_FILES = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json|jsonc|css)$/;
 const TS_FILES = /\.(ts|tsx|mts|cts)$/;
+/** The config the type check writes beside a project for the run, and removes after it. */
+const TYPE_CONFIG = "tsconfig.ci-of-ci.json";
 
 function git(root: string, args: string[]): string {
   const run = Bun.spawnSync(["git", ...args], {
@@ -184,7 +186,9 @@ export function changes(root: string, base: string) {
     "--exclude-standard",
   ])
     .split("\n")
-    .filter(Boolean)) {
+    .filter(Boolean)
+    // The type check's own config, left behind by a run stopped part way, is not the change's.
+    .filter((f) => basename(f) !== TYPE_CONFIG)) {
     const count = readFileSync(join(root, untracked), "utf8").split(
       "\n",
     ).length;
@@ -378,7 +382,7 @@ function types(root: string, changed: ReturnType<typeof changes>): Check {
   const skipped = new Set<string>();
   for (const [project, files] of groups) {
     const own = join(project, "tsconfig.json");
-    const config = join(project, "tsconfig.ci-of-ci.json");
+    const config = join(project, TYPE_CONFIG);
     const options = {
       noEmit: true,
       composite: false,
